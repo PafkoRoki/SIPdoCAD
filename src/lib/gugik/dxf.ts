@@ -44,6 +44,7 @@ export const LAYERS = {
 	sheetPaper: ['ARKUSZ_FORMAT', 8],
 	sheetFrame: ['ARKUSZ_RAMKA', 7],
 	sheetText: ['ARKUSZ_OPIS', 7],
+	sheetCenter: ['ARKUSZ_SRODEK', 1],
 	north: ['POLNOC', 7],
 	info: ['INFO', 7]
 } as const;
@@ -499,6 +500,12 @@ export function toDxf(data: CollectedData, opts: ExportOptions): DxfResult {
 		layer('sheetFrame');
 		rect(sh.frame, 0.5 * mm);
 		dxf.addLine(P([sh.legend[0], sh.legend[3]]), P([sh.legend[2], sh.legend[3]]));
+		// Krzyż w środku pola rysunku (ramiona po 5 mm na papierze)
+		layer('sheetCenter');
+		const cx = (sh.drawing[0] + sh.drawing[2]) / 2;
+		const cy = (sh.drawing[1] + sh.drawing[3]) / 2;
+		dxf.addLine(P([cx - 5 * mm, cy]), P([cx + 5 * mm, cy]));
+		dxf.addLine(P([cx, cy - 5 * mm]), P([cx, cy + 5 * mm]));
 		// Pas opisu: po lewej skala i format (większe), po prawej metryka
 		layer('sheetText');
 		const lx = sh.legend[0] + 4 * mm;

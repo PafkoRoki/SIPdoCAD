@@ -20,8 +20,14 @@
 		/** żądanie przelotu: punkt z przybliżeniem (m/px) albo prostokąt */
 		flyTo: { center?: [number, number]; resolution?: number; bounds?: Bounds } | null;
 		onview: (b: Bounds, resolution: number) => void;
+		/** środek arkusza [lon, lat] – rysowany jako krzyż */
+		cross?: [number, number] | null;
+		/** kliknięcie w mapę [lon, lat] */
+		onpick?: (lon: number, lat: number) => void;
+		/** trwa wyszukiwanie po kliknięciu – kursor oczekiwania */
+		busy?: boolean;
 	}
-	let { basemap, overlays, area, parcel, flyTo, onview }: Props = $props();
+	let { basemap, overlays, area, parcel, flyTo, onview, cross = null, onpick, busy = false }: Props = $props();
 
 	let container: HTMLDivElement;
 	let L: typeof Leaflet;
@@ -109,6 +115,7 @@
 		m.setView(center, c === 'pl1992' ? Math.round(z) : Math.round(z * 2) / 2, { animate: false });
 		selection = L.layerGroup().addTo(m);
 		m.on('moveend', emit);
+		m.on('click', (e: Leaflet.LeafletMouseEvent) => onpick?.(e.latlng.lng, e.latlng.lat));
 		mapCrs = c;
 		map = m;
 		emit();
@@ -207,6 +214,7 @@
 	$effect(() => {
 		const a = area;
 		const p = parcel;
+		const c = cross;
 		if (!map || !selection) return;
 		const group = selection;
 		untrack(() => {
@@ -233,6 +241,12 @@
 				L.polygon(ring, { color: '#f5b700', weight: 2, dashArray: '6 4', fill: false, interactive: false }).addTo(group);
 			}
 			if (p) L.geoJSON(p, { style: { color: '#f5b700', weight: 3.5, fill: false }, interactive: false }).addTo(group);
+			if (c)
+				L.marker([c[1], c[0]], {
+					icon: L.divIcon({ className: 'srodek-arkusza', iconSize: [28, 28], iconAnchor: [14, 14] }),
+					interactive: false,
+					keyboard: false
+				}).addTo(group);
 		});
 	});
 
@@ -260,13 +274,31 @@
 	});
 </script>
 
-<div class="map" bind:this={container}></div>
+<div class="map" class:busy bind:this={container}></div>
 
 <style>
 	.map {
 		position: absolute;
 		inset: 0;
 		background: #f2f1ec;
+	}
+	/* Klik wybiera działkę – kursor celownika zamiast „rączki” */
+	.map {
+		cursor: crosshair;
+	}
+	.map:global(.leaflet-dragging) {
+		cursor: grabbing;
+	}
+	.map.busy,
+	.map.busy :global(*) {
+		cursor: progress !important;
+	}
+	/* Krzyż w środku arkusza */
+	.map :global(.srodek-arkusza) {
+		background:
+			linear-gradient(#d61f1f, #d61f1f) center / 2px 100% no-repeat,
+			linear-gradient(#d61f1f, #d61f1f) center / 100% 2px no-repeat;
+		filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
 	}
 	/* Jasny podkład: wyciszone kafle OSM */
 	.map :global(.podklad-jasny) {

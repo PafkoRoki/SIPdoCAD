@@ -14,12 +14,28 @@
 		/** zasięg wybranej działki */
 		parcelBounds: Bounds | null;
 		parcelLabel: string;
+		/** środek geometryczny wybranej działki [lon, lat] */
+		parcelCenter: [number, number] | null;
+		/** odznaczenie działki */
+		onclearparcel: () => void;
 		/** aktualny obszar eksportu – do narysowania na mapie */
 		area: Bounds | null;
 		/** wybrane warstwy eksportu – pokazywane na mapie */
 		layers: ExportLayer[];
+		/** środek arkusza [lon, lat] – krzyż na mapie; null poza trybem arkusza */
+		sheetCenter: [number, number] | null;
 	}
-	let { view, resolution, parcelBounds, parcelLabel, area = $bindable(), layers = $bindable() }: Props = $props();
+	let {
+		view,
+		resolution,
+		parcelBounds,
+		parcelLabel,
+		parcelCenter,
+		onclearparcel,
+		area = $bindable(),
+		layers = $bindable(),
+		sheetCenter = $bindable()
+	}: Props = $props();
 
 	let mode = $state<'widok' | 'dzialka' | 'arkusz'>('widok');
 	let sheetFormat = $state<SheetFormat>('A3');
@@ -45,13 +61,15 @@
 		if (parcelBounds && mode !== 'arkusz') mode = 'dzialka';
 	});
 
-	/** Środek arkusza: wybrana działka albo środek widoku mapy */
+	/** Środek arkusza: środek geometryczny wybranej działki albo środek widoku mapy */
 	const center = $derived.by((): [number, number] | null => {
-		const b = parcelBounds ?? view;
+		if (parcelCenter) return parcelCenter;
+		const b = view;
 		return b ? [(b.west + b.east) / 2, (b.south + b.north) / 2] : null;
 	});
 
 	$effect(() => {
+		sheetCenter = mode === 'arkusz' ? center : null;
 		if (mode === 'arkusz') area = center ? sheetBounds(center, sheet, opts.scale) : null;
 		else area = mode === 'dzialka' && parcelBounds ? bufferBounds(parcelBounds, buffer) : view;
 	});
@@ -180,8 +198,14 @@
 		</button>
 	</div>
 
+	{#if parcelBounds && mode !== 'widok'}
+		<p class="parcel">
+			<span>{parcelLabel}</span>
+			<button class="link" onclick={onclearparcel} title="Odznacz działkę – arkusz wróci na środek mapy">Odznacz</button>
+		</p>
+	{/if}
+
 	{#if mode === 'dzialka' && parcelBounds}
-		<p class="muted">{parcelLabel}</p>
 		<label class="range">
 			<span>Otoczenie</span>
 			<input type="range" min="0" max="500" step="10" bind:value={buffer} />
@@ -215,8 +239,12 @@
 				</select>
 			</label>
 			<p class="muted">
-				Pole rysunku {fmt(sheetSize[0])} × {fmt(sheetSize[1])} w terenie, środek na {parcelBounds ? 'wybranej działce' : 'środku mapy'}
-				– przesuń mapę, aby ustawić arkusz.
+				Pole rysunku {fmt(sheetSize[0])} × {fmt(sheetSize[1])} w terenie.
+				{#if parcelBounds}
+					Środek arkusza w środku geometrycznym działki – kliknij inną działkę, aby go przenieść.
+				{:else}
+					Środek arkusza w środku mapy – przesuń mapę albo kliknij działkę, aby wyśrodkować na niej arkusz.
+				{/if}
 			</p>
 		</div>
 	{:else if tooFar}
@@ -380,6 +408,25 @@
 	.seg button:disabled {
 		opacity: 0.45;
 		cursor: not-allowed;
+	}
+	.parcel {
+		display: flex;
+		gap: 10px;
+		align-items: baseline;
+		justify-content: space-between;
+		margin: 10px 0 0;
+		font-size: 13px;
+		color: var(--ink-2);
+	}
+	.link {
+		flex: none;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink-2);
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
 	}
 	.muted {
 		margin: 10px 0 0;

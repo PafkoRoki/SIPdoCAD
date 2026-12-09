@@ -82,7 +82,7 @@ describe('DXF z arkuszem', () => {
 
 	it('ramka, pas opisu, strzałka północy i przycięcie', () => {
 		const { dxf, stats } = toDxf(data, opts);
-		for (const t of ['ARKUSZ_FORMAT', 'ARKUSZ_RAMKA', 'ARKUSZ_OPIS', 'POLNOC', 'Skala 1:250', 'A4 poziomo']) expect(dxf).toContain(t);
+		for (const t of ['ARKUSZ_FORMAT', 'ARKUSZ_RAMKA', 'ARKUSZ_OPIS', 'ARKUSZ_SRODEK', 'POLNOC', 'Skala 1:250', 'A4 poziomo']) expect(dxf).toContain(t);
 		expect(dxf).toMatch(/\nINSERT\n/);
 		// obrót strzałki o zbieżność południków (kod 50 w INSERT)
 		expect(dxf).toMatch(/\n2\nPOLNOC\n[\s\S]*?\n50\n1\.25\n/);

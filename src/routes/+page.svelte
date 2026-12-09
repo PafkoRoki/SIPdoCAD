@@ -7,6 +7,7 @@
 	import Seo from '$lib/components/Seo.svelte';
 	import { SITE } from '$lib/site';
 	import { overlaysFor } from '$lib/components/layers';
+	import { parcelAt } from '$lib/gugik/search';
 	import type { Bounds, ExportLayer, SearchResult } from '$lib/gugik/types';
 
 	let basemap = $state('jasny');
@@ -20,6 +21,34 @@
 	let parcel = $state<SearchResult | null>(null);
 	let flyTo = $state<{ center?: [number, number]; resolution?: number; bounds?: Bounds } | null>(null);
 	let sheetOpen = $state(true);
+	let sheetCenter = $state<[number, number] | null>(null);
+	let picking = $state(false);
+	let pickMsg = $state('');
+	let pickSeq = 0;
+	let msgTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function flash(msg: string) {
+		pickMsg = msg;
+		clearTimeout(msgTimer);
+		msgTimer = setTimeout(() => (pickMsg = ''), 3500);
+	}
+
+	/** Klik w mapę: działka z ULDK w tym punkcie – zaznaczenie i (w trybie arkusza) wyśrodkowanie arkusza */
+	async function onPick(lon: number, lat: number) {
+		if (resolution > 5) return flash('Przybliż mapę, aby wybrać działkę kliknięciem.');
+		const seq = ++pickSeq;
+		picking = true;
+		try {
+			const r = await parcelAt(lon, lat);
+			if (seq !== pickSeq) return;
+			if (r) parcel = r;
+			else flash('W tym miejscu nie znaleziono działki.');
+		} catch {
+			if (seq === pickSeq) flash('Nie udało się pobrać działki z ULDK – spróbuj ponownie.');
+		} finally {
+			if (seq === pickSeq) picking = false;
+		}
+	}
 
 	function onSelect(r: SearchResult) {
 		if (r.kind === 'dzialka' && r.bounds) {
@@ -50,7 +79,17 @@
 		</header>
 		<Search onselect={onSelect} />
 		<div class="scroll">
-			<ExportPanel {view} {resolution} parcelBounds={parcel?.bounds ?? null} parcelLabel={parcel ? `${parcel.label} — ${parcel.detail}` : ''} bind:area bind:layers={exportLayers} />
+			<ExportPanel
+				{view}
+				{resolution}
+				parcelBounds={parcel?.bounds ?? null}
+				parcelLabel={parcel ? `${parcel.label} — ${parcel.detail}` : ''}
+				parcelCenter={parcel ? [parcel.lon, parcel.lat] : null}
+				onclearparcel={() => (parcel = null)}
+				bind:area
+				bind:layers={exportLayers}
+				bind:sheetCenter
+			/>
 			<footer>
 				<a href="{base}/o-narzedziu">O narzędziu</a>
 				<a href="{base}/informacje-prawne">Informacje prawne i prywatność</a>
@@ -60,7 +99,18 @@
 	</aside>
 
 	<main>
-		<MapView {basemap} {overlays} {area} parcel={parcel?.geometry ?? null} {flyTo} onview={(b, r) => ((view = b), (resolution = r))} />
+		<MapView
+			{basemap}
+			{overlays}
+			{area}
+			parcel={parcel?.geometry ?? null}
+			{flyTo}
+			cross={sheetCenter}
+			onpick={onPick}
+			busy={picking}
+			onview={(b, r) => ((view = b), (resolution = r))}
+		/>
+		{#if pickMsg}<p class="toast" role="status">{pickMsg}</p>{/if}
 		<LayerSwitcher bind:basemap bind:previewOnly {resolution} />
 	</main>
 </div>
@@ -169,5 +219,20 @@
 			margin: 0 -16px;
 			padding: 0 16px;
 		}
+	}
+	.toast {
+		position: absolute;
+		left: 50%;
+		bottom: 28px;
+		z-index: 1000;
+		transform: translateX(-50%);
+		margin: 0;
+		padding: 8px 14px;
+		border-radius: 8px;
+		background: #1d232b;
+		color: #fff;
+		font-size: 13px;
+		box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+		pointer-events: none;
 	}
 </style>

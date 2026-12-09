@@ -4,7 +4,7 @@ import { resolveCrs, bufferBounds, boundsSizeMeters } from './crs';
 import { autoInterval, contourGrid, parseAsciiGrid, simplify } from './contours';
 import { toDxf, labelPoint, buildingLabel, addressLabel } from './dxf';
 import { fromQuery, toQuery, DEFAULT_OPTIONS } from './request';
-import { looksLikeParcel, wktToGeoJson } from './search';
+import { looksLikeParcel, polygonCentroid, wktToGeoJson } from './search';
 import type { CollectedData, ExportOptions } from './types';
 import type * as GJ from 'geojson';
 
@@ -185,5 +185,43 @@ describe('DXF', () => {
 		expect(basePoint).toEqual([7499900, 5787900]);
 		expect(dxf).toContain('3DFACE');
 		expect(dxf).toMatch(/\n30\n15\n/); // 5 kondygnacji × 3 m
+	});
+});
+
+describe('Środek geometryczny działki', () => {
+	it('liczy centroid wielokąta niezależnie od kierunku obrysu', () => {
+		// litera L: kwadrat 2×2 bez prawej górnej ćwiartki – centroid różny od środka prostokąta
+		const ring = [
+			[0, 0],
+			[2, 0],
+			[2, 1],
+			[1, 1],
+			[1, 2],
+			[0, 2],
+			[0, 0]
+		];
+		const [x, y] = polygonCentroid({ type: 'Polygon', coordinates: [ring] })!;
+		expect(x).toBeCloseTo(5 / 6, 9);
+		expect(y).toBeCloseTo(5 / 6, 9);
+		const [xr, yr] = polygonCentroid({ type: 'Polygon', coordinates: [[...ring].reverse()] })!;
+		expect(xr).toBeCloseTo(5 / 6, 9);
+		expect(yr).toBeCloseTo(5 / 6, 9);
+	});
+
+	it('odejmuje otwory i waży części wielokąta polem', () => {
+		const sq = (x0: number, y0: number, s: number) => [
+			[x0, y0],
+			[x0 + s, y0],
+			[x0 + s, y0 + s],
+			[x0, y0 + s],
+			[x0, y0]
+		];
+		// kwadrat 4×4 z otworem 2×2 przy prawej krawędzi → środek przesunięty w lewo
+		const [hx, hy] = polygonCentroid({ type: 'Polygon', coordinates: [sq(0, 0, 4), sq(2, 1, 2)] })!;
+		expect(hx).toBeCloseTo((16 * 2 - 4 * 3) / 12, 9);
+		expect(hy).toBeCloseTo(2, 9);
+		// dwie części: 1×1 i 3×3 → bliżej większej
+		const [mx] = polygonCentroid({ type: 'MultiPolygon', coordinates: [[sq(0, 0, 1)], [sq(10, 0, 3)]] })!;
+		expect(mx).toBeCloseTo((1 * 0.5 + 9 * 11.5) / 10, 9);
 	});
 });
