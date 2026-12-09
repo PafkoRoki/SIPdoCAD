@@ -1,5 +1,5 @@
 // Konfiguracja strony – jedno miejsce do edycji.
-// Pola oznaczone UZUPEŁNIJ trzeba wypełnić przed publicznym udostępnieniem (RODO).
+// Dane operatora wyświetlane na stronie „Informacje prawne” (RODO).
 
 export const SITE = {
 	name: 'SIP do CAD',
@@ -9,9 +9,9 @@ export const SITE = {
 	/** Repozytorium z kodem źródłowym */
 	repo: 'https://github.com/PafkoRoki/SIPdoCAD',
 	operator: {
-		name: '', // UZUPEŁNIJ – imię i nazwisko lub firma
-		address: '', // UZUPEŁNIJ
-		email: '' // UZUPEŁNIJ
+		name: 'Paweł Rokicki',
+		address: '', // opcjonalnie – adres pocztowy
+		email: 'pafko.roki@gmail.com'
 	}
 };
 

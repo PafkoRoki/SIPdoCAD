@@ -26,7 +26,7 @@
 	<h1>Informacje prawne i polityka prywatności</h1>
 
 	<h2>Operator strony i administrator danych</h2>
-	<p>{op.name || todo}<br />{op.address || todo}<br />E-mail: {op.email || todo}</p>
+	<p>{op.name || todo}<br />{#if op.address}{op.address}<br />{/if}E-mail: {op.email || todo}</p>
 
 	<h2>Źródła danych</h2>
 	<p>
