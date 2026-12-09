@@ -5,9 +5,9 @@ export const SITE = {
 	name: 'SIP do CAD',
 	tagline: 'Działki, budynki, adresy i warstwice z usług GUGiK do DXF',
 	/** Publiczny adres strony (bez ukośnika na końcu) – GitHub Pages; przy własnej domenie zmień tutaj */
-	url: 'https://pafkoroki.github.io/sip-do-cad',
+	url: 'https://pafkoroki.github.io/SIPdoCAD',
 	/** Repozytorium z kodem źródłowym */
-	repo: 'https://github.com/PafkoRoki/sip-do-cad',
+	repo: 'https://github.com/PafkoRoki/SIPdoCAD',
 	operator: {
 		name: '', // UZUPEŁNIJ – imię i nazwisko lub firma
 		address: '', // UZUPEŁNIJ

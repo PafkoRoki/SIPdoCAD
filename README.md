@@ -40,7 +40,7 @@ czyli wskazujący północ geograficzną, a nie północ siatki PL-2000 / PL-199
 
 > Pliki mają charakter poglądowy i nie zastępują mapy do celów projektowych.
 
-**Strona:** https://pafkoroki.github.io/sip-do-cad/
+**Strona:** https://pafkoroki.github.io/SIPdoCAD/
 
 ## Uruchomienie lokalne
 
@@ -83,7 +83,7 @@ Lokalnie tę rolę pełni serwer deweloperski Vite (`vite.config.ts` → `server
 2. **Adres pośrednika w repozytorium** – zmienna `PROXY_URL` (Settings → Secrets and variables → Actions → Variables)
    albo: `gh variable set PROXY_URL --body "https://sip-do-cad-proxy.<konto>.workers.dev"`
 3. **Strona** – każdy push do `main` uruchamia workflow `.github/workflows/deploy.yml`
-   (testy → build statyczny z `BASE_PATH=/sip-do-cad` → GitHub Pages).
+   (testy → build statyczny z `BASE_PATH=/SIPdoCAD` → GitHub Pages).
 
 Przed publicznym udostępnieniem uzupełnij dane operatora w `src/lib/site.ts`
 (strona „Informacje prawne i prywatność” – wymóg RODO). Przy własnej domenie zmień też `SITE.url`
@@ -94,7 +94,7 @@ i listę `ALLOWED_ORIGINS` w `proxy/worker.js`.
 - prerenderowane strony z tytułem, opisem, adresem kanonicznym i Open Graph (`src/lib/components/Seo.svelte`),
 - dane strukturalne schema.org: `WebApplication` (wszystkie strony) i `FAQPage` (`/o-narzedziu`),
 - `sitemap.xml` i `robots.txt` generowane przy budowaniu,
-- po wdrożeniu: dodaj stronę w Google Search Console i zgłoś `https://pafkoroki.github.io/sip-do-cad/sitemap.xml`
+- po wdrożeniu: dodaj stronę w Google Search Console i zgłoś `https://pafkoroki.github.io/SIPdoCAD/sitemap.xml`
   (`robots.txt` strony projektu na github.io nie jest czytany przez wyszukiwarki – działa dopiero przy własnej domenie).
 
 > Podkłady „Jasny” i „OpenStreetMap” korzystają z publicznego serwera tile.openstreetmap.org. Przy dużym ruchu jego zasady

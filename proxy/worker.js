@@ -35,7 +35,7 @@ export default {
 		}
 
 		const upstream = await fetch(target.origin + path + url.search, {
-			headers: { 'User-Agent': 'sip-do-cad-proxy (+https://github.com/PafkoRoki/sip-do-cad)' },
+			headers: { 'User-Agent': 'sip-do-cad-proxy (+https://github.com/PafkoRoki/SIPdoCAD)' },
 			// dane GUGiK zmieniają się rzadko – odpowiedzi trzymane w pamięci podręcznej Cloudflare przez dobę
 			cf: { cacheTtl: 86400, cacheEverything: true }
 		});
