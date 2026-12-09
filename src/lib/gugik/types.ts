@@ -69,6 +69,8 @@ export interface ExportOptions {
 	sheet: SheetOptions | null;
 	/** Strzałka północy (blok POLNOC) */
 	northArrow: boolean;
+	/** Obrys wybranej działki w WGS84 – wyróżniony w DXF (linia przerywana, naroża kropkami) */
+	selectedParcel?: GJ.Polygon | GJ.MultiPolygon | null;
 }
 
 export type Scale = 250 | 500 | 1000 | 2000;
@@ -148,6 +150,8 @@ export interface CollectedData {
 	buildingBase: number[] | null;
 	/** układ arkusza w układzie docelowym (gdy wybrano arkusz) */
 	sheet: SheetLayout | null;
+	/** wybrana działka w układzie docelowym (pusta lista – brak) */
+	selectedParcel: Polygon[];
 	/** kąt (°, przeciwnie do ruchu wskazówek) między północą siatki a geograficzną w środku obszaru */
 	northRotation: number;
 	warnings: string[];

@@ -69,6 +69,7 @@ describe('DXF z arkuszem', () => {
 		terrain: null,
 		buildingBase: null,
 		sheet,
+		selectedParcel: [],
 		northRotation: 1.25,
 		warnings: [],
 		fetchedAt: '2026-12-08T00:00:00.000Z'
@@ -90,6 +91,35 @@ describe('DXF z arkuszem', () => {
 		expect(dxf).not.toContain('RAMKA_OBSZARU');
 		// warstwica przycięta do szerokości pola rysunku
 		expect(dxf).not.toMatch(/\n10\n-500\n/);
+	});
+
+	it('wybrana działka: linia przerywana i kropki w narożach w ramce', () => {
+		// pięciokąt z jednym narożem poza polem rysunku (y = 100)
+		const selected = [
+			[
+				[
+					[40, 40],
+					[60, 40],
+					[60, 60],
+					[50, 100],
+					[40, 60]
+				]
+			]
+		] as CollectedData['selectedParcel'];
+		const { dxf } = toDxf({ ...data, selectedParcel: selected }, opts);
+		// typ linii KRESKOWA: kreska 4 mm + przerwa 2 mm w skali 1:250 = 1,5 m wzoru
+		expect(dxf).toMatch(/\n2\nKRESKOWA\n[\s\S]*?\n40\n1\.5\n/);
+		// warstwa obrysu z typem linii KRESKOWA
+		expect(dxf).toMatch(/\n2\nDZIALKA_WYBRANA\n[\s\S]*?\n6\nKRESKOWA\n/);
+		// kropki tylko w czterech narożach leżących w ramce
+		expect(dxf.match(/\n8\nDZIALKA_WYBRANA_NAROZA\n/g)).toHaveLength(4);
+		expect(dxf).toMatch(/\n42\n1\n/); // łuk (bulge) kropki
+	});
+
+	it('bez wybranej działki – bez warstw działki wybranej', () => {
+		const { dxf } = toDxf(data, opts);
+		expect(dxf).not.toContain('DZIALKA_WYBRANA');
+		expect(dxf).not.toContain('KRESKOWA');
 	});
 
 	it('bez strzałki i bez arkusza', () => {

@@ -156,6 +156,7 @@ describe('DXF', () => {
 		terrain: null,
 		buildingBase: null,
 		sheet: null,
+		selectedParcel: [],
 		northRotation: 0,
 		warnings: [],
 		fetchedAt: '2026-12-08T00:00:00.000Z'

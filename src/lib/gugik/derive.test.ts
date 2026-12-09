@@ -120,6 +120,7 @@ describe('DXF – nowe warstwy', () => {
 		terrain: { rows: 2, cols: 2, xyz: Float64Array.from([0, 100, 110, 100, 100, 111, 0, 0, 112, 100, 0, 113]) },
 		buildingBase: [110],
 		sheet: null,
+		selectedParcel: [],
 		northRotation: 0,
 		warnings: [],
 		fetchedAt: '2026-12-08T00:00:00.000Z'

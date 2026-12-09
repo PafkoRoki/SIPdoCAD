@@ -6,6 +6,7 @@
 	import { OVERLAYS } from './layers';
 	import { SHEET_FORMATS, SHEET_MM, drawingSizeM, sheetBounds, type SheetFormat, type SheetOrientation } from '$lib/gugik/sheet';
 	import type { Bounds, ExportLayer, ExportOptions } from '$lib/gugik/types';
+	import type * as GJ from 'geojson';
 
 	interface Props {
 		view: Bounds | null;
@@ -14,6 +15,8 @@
 		/** zasięg wybranej działki */
 		parcelBounds: Bounds | null;
 		parcelLabel: string;
+		/** obrys wybranej działki (WGS84) – wyróżniany w DXF */
+		parcelGeometry: GJ.Polygon | GJ.MultiPolygon | null;
 		/** środek geometryczny wybranej działki [lon, lat] */
 		parcelCenter: [number, number] | null;
 		/** odznaczenie działki */
@@ -31,6 +34,7 @@
 		parcelBounds,
 		parcelLabel,
 		parcelCenter,
+		parcelGeometry,
 		onclearparcel,
 		area = $bindable(),
 		layers = $bindable(),
@@ -142,7 +146,8 @@
 					reject(new Error(e.message || 'Błąd przetwarzania'));
 					w.terminate();
 				};
-				w.postMessage(checked);
+				// obrys wybranej działki nie przechodzi przez parametry zapytania – dołączany osobno
+				w.postMessage({ ...checked, selectedParcel: parcelGeometry ? $state.snapshot(parcelGeometry) : null });
 			});
 			if (!result.ok) throw new Error(result.error);
 

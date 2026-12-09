@@ -27,8 +27,10 @@ import type {
 	ExportOptions,
 	Feature,
 	NamedPoint,
+	Polygon,
 	XY
 } from '$lib/gugik/types';
+import type * as GJ from 'geojson';
 
 export const SERVICES = {
 	egib: 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza',
@@ -174,6 +176,7 @@ export async function collect(opts: ExportOptions): Promise<CollectedData> {
 	const toTarget = transformer('EPSG:4326', crs.proj4);
 	const centerLL: XY = [(b.west + b.east) / 2, (b.south + b.north) / 2];
 	const sheet = opts.sheet ? sheetLayout(toTarget(centerLL), opts.sheet, opts.scale) : null;
+	const selectedParcel = projectParcel(opts.selectedParcel, toTarget);
 	const rect: Rect = sheet ? sheet.drawing : boundsToExtent(b, crs.proj4);
 	// Zbieżność południków: kierunek północy geograficznej względem osi Y siatki
 	const c0 = toTarget(centerLL);
@@ -296,8 +299,33 @@ export async function collect(opts: ExportOptions): Promise<CollectedData> {
 		terrain,
 		buildingBase,
 		sheet,
+		selectedParcel,
 		northRotation,
 		warnings,
 		fetchedAt: new Date().toISOString()
 	};
+}
+
+/**
+ * Obrys wybranej działki (GeoJSON WGS84) → poligony w układzie docelowym,
+ * pierścienie bez powtórzonego punktu zamykającego (naroża bez duplikatów).
+ */
+export function projectParcel(
+	g: GJ.Polygon | GJ.MultiPolygon | null | undefined,
+	toTarget: (p: XY) => XY
+): Polygon[] {
+	if (!g) return [];
+	const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+	return polys
+		.map((poly) =>
+			poly
+				.map((ring) => {
+					const pts = ring.map((p) => toTarget([p[0], p[1]]));
+					const [a, b] = [pts[0], pts[pts.length - 1]];
+					if (pts.length > 1 && a[0] === b[0] && a[1] === b[1]) pts.pop();
+					return pts;
+				})
+				.filter((r) => r.length >= 3)
+		)
+		.filter((poly) => poly.length);
 }

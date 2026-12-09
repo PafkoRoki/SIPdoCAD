@@ -87,6 +87,7 @@
 				parcelBounds={parcel?.bounds ?? null}
 				parcelLabel={parcel ? `${parcel.label} — ${parcel.detail}` : ''}
 				parcelCenter={parcel ? [parcel.lon, parcel.lat] : null}
+				parcelGeometry={parcel?.geometry ?? null}
 				onclearparcel={() => (parcel = null)}
 				bind:area
 				bind:layers={exportLayers}

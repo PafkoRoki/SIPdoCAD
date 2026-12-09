@@ -20,9 +20,14 @@ import { NORTH_ARROW, NORTH_ARROW_HEIGHT } from './northArrow';
 import { sheetLabel } from './sheet';
 
 /** Warstwy DXF: nazwa (bez polskich znaków) i kolor ACI */
+/** Typ linii przerywanej (wybrana działka) */
+export const DASHED_LTYPE = 'KRESKOWA';
+
 export const LAYERS = {
 	parcels: ['EGIB_DZIALKI', 5],
 	parcelNumbers: ['EGIB_DZIALKI_NUMERY', 5],
+	selectedParcel: ['DZIALKA_WYBRANA', 1],
+	selectedParcelCorners: ['DZIALKA_WYBRANA_NAROZA', 1],
 	buildings: ['EGIB_BUDYNKI', 1],
 	buildingsFill: ['EGIB_BUDYNKI_WYPELNIENIE', 9],
 	buildingsLabels: ['EGIB_BUDYNKI_OPIS', 1],
@@ -179,9 +184,9 @@ export function toDxf(data: CollectedData, opts: ExportOptions): DxfResult {
 
 	// Warstwy tworzone przy pierwszym użyciu – w pliku są tylko te, które mają obiekty
 	const created = new Set<string>();
-	const useLayer = (name: string, color: number) => {
+	const useLayer = (name: string, color: number, lineType = 'CONTINUOUS') => {
 		if (!created.has(name)) {
-			dxf.addLayer(name, color, 'CONTINUOUS');
+			dxf.addLayer(name, color, lineType);
 			created.add(name);
 		}
 		dxf.setCurrentLayerName(name);
@@ -444,6 +449,35 @@ export function toDxf(data: CollectedData, opts: ExportOptions): DxfResult {
 				dxf.add3dFace(...(q.map((p) => P([p[0], p[1]], p[2])) as [ReturnType<typeof P>, ReturnType<typeof P>, ReturnType<typeof P>, ReturnType<typeof P>]));
 				terrainFaces++;
 			}
+	}
+
+	// --- Wybrana działka: obrys linią przerywaną, każde naroże kropką ---
+	if (data.selectedParcel.length) {
+		const paper = opts.scale / 1000; // metry terenu na 1 mm wydruku
+		// Typ linii w jednostkach rysunku: kreska 4 mm, przerwa 2 mm na wydruku
+		dxf.tables.addLType(DASHED_LTYPE, '__ __ __', [4 * paper, -2 * paper]);
+		useLayer(LAYERS.selectedParcel[0], LAYERS.selectedParcel[1], DASHED_LTYPE);
+		for (const poly of data.selectedParcel) {
+			if (!clip) for (const r of poly) dxf.addLWPolyline(r.map((p) => ({ point: P(p) })), { flags: LWPolylineFlags.Closed, constantWidth: 0.35 * paper });
+			else
+				for (const part of clipBoundary(poly, clip))
+					dxf.addLWPolyline(part.map((p) => ({ point: P(p) })), { flags: LWPolylineFlags.None, constantWidth: 0.35 * paper });
+		}
+		// Kropka = „donut”: zamknięta polilinia z dwóch łuków (bulge 1) o szerokości równej połowie średnicy
+		const d = 1.2 * paper;
+		layer('selectedParcelCorners');
+		for (const poly of data.selectedParcel)
+			for (const r of poly)
+				for (const p of r) {
+					if (!inside(p)) continue;
+					dxf.addLWPolyline(
+						[
+							{ point: P([p[0] - d / 4, p[1]]), bulge: 1 },
+							{ point: P([p[0] + d / 4, p[1]]), bulge: 1 }
+						],
+						{ flags: LWPolylineFlags.Closed, constantWidth: d / 2 }
+					);
+				}
 	}
 
 	// --- Strzałka północy: blok POLNOC (geometria z pliku użytkownika), obrócony o zbieżność południków ---
