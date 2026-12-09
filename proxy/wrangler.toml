@@ -1,0 +1,5 @@
+# Cloudflare Worker – pośrednik CORS dla usług GUGiK (darmowy plan wystarcza)
+# Wdrożenie:  npx wrangler login   →   npx wrangler deploy
+name = "sip-do-cad-proxy"
+main = "worker.js"
+compatibility_date = "2026-11-01"

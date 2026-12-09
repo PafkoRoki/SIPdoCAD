@@ -1,0 +1,106 @@
+// Wyszukiwanie: działki (ULDK) i adresy / miejscowości (UUG) – usługi GUGiK
+
+import { pl1992ToWgs84 } from '$lib/gugik/crs';
+import { SERVICES } from './collect';
+import { getText } from './net';
+import type { Bounds, SearchResult } from '$lib/gugik/types';
+import type * as GJ from 'geojson';
+
+/** Czy zapytanie wygląda na działkę: identyfikator TERYT lub „obręb numer” z numerem typu 12 / 12/3 */
+export function looksLikeParcel(q: string): boolean {
+	return /^\d{6}_\d\.\d{4}\./.test(q) || /\s\d+(\/\d+)?$/.test(q.trim()) && !/,/.test(q);
+}
+
+
+/** POLYGON((lon lat, ...)) / MULTIPOLYGON → GeoJSON + zasięg */
+export function wktToGeoJson(wkt: string): { geometry: GJ.Polygon | GJ.MultiPolygon; bounds: Bounds } {
+	const body = wkt.replace(/^SRID=\d+;/, '').trim();
+	// Pierścień: „x y, x y, …” w najgłębszych nawiasach
+	const ringsOf = (s: string) =>
+		[...s.matchAll(/\(([^()]+)\)/g)].map((m) =>
+			m[1].split(',').map((p) => p.trim().split(/\s+/).map(Number) as [number, number])
+		);
+	let geometry: GJ.Polygon | GJ.MultiPolygon;
+	if (/^MULTIPOLYGON/i.test(body)) {
+		// Każdy poligon to grupa „((…),(…))”
+		const groups = [...body.matchAll(/\(\s*(\([^()]+\)(?:\s*,\s*\([^()]+\))*)\s*\)/g)].map((m) => m[1]);
+		geometry = { type: 'MultiPolygon', coordinates: groups.map(ringsOf) };
+	} else {
+		geometry = { type: 'Polygon', coordinates: ringsOf(body) };
+	}
+	const all = (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates).flat(2);
+	const xs = all.map((p: GJ.Position) => p[0]);
+	const ys = all.map((p: GJ.Position) => p[1]);
+	return {
+		geometry,
+		bounds: { west: Math.min(...xs), east: Math.max(...xs), south: Math.min(...ys), north: Math.max(...ys) }
+	};
+}
+
+export async function searchParcels(q: string): Promise<SearchResult[]> {
+	const url = `${SERVICES.uldk}?request=GetParcelByIdOrNr&id=${encodeURIComponent(q.trim())}&result=id,voivodeship,county,commune,region,parcel,geom_wkt&srid=4326`;
+	const text = await getText(url);
+	const lines = text.trim().split(/\r?\n/);
+	if (!lines.length || lines[0].startsWith('-1')) return [];
+	return lines
+		.slice(1)
+		.filter((l) => l.includes('|'))
+		.slice(0, 10)
+		.map((l) => {
+			const [id, woj, pow, gmina, obreb, nr, wkt] = l.split('|');
+			const { geometry, bounds } = wktToGeoJson(wkt);
+			return {
+				kind: 'dzialka' as const,
+				label: `Działka ${nr}, obręb ${obreb}`,
+				detail: `${gmina}, ${pow}, ${woj} · ${id}`,
+				lon: (bounds.west + bounds.east) / 2,
+				lat: (bounds.south + bounds.north) / 2,
+				bounds,
+				geometry
+			};
+		});
+}
+
+interface UugItem {
+	city?: string;
+	street?: string;
+	number?: string;
+	code?: string;
+	commune?: string;
+	county?: string;
+	voivodeship?: string;
+	x?: string;
+	y?: string;
+}
+
+export async function searchAddresses(q: string): Promise<SearchResult[]> {
+	const data = JSON.parse(await getText(`${SERVICES.uug}?request=GetAddress&address=${encodeURIComponent(q.trim())}`));
+	const kind: 'adres' | 'miejscowosc' = data.type === 'city' ? 'miejscowosc' : 'adres';
+	const items: UugItem[] = Object.values(data.results ?? {});
+	// Miejscowość będąca siedzibą gminy o tej samej nazwie (np. miasto Zakopane) przed wsiami
+	if (kind === 'miejscowosc')
+		items.sort((a, b) => Number(b.commune === b.city) - Number(a.commune === a.city));
+	return items.slice(0, 10).flatMap((it) => {
+		const x = Number(it.x);
+		const y = Number(it.y);
+		if (!Number.isFinite(x) || !Number.isFinite(y)) return [];
+		// Adresy w PL-1992 (metry), miejscowości w WGS84 (stopnie)
+		const [lon, lat] = Math.abs(x) > 180 ? pl1992ToWgs84(x, y) : [x, y];
+		const label =
+			kind === 'adres' ? `${(it.street || '').replace(/^ulica /, 'ul. ')} ${it.number || ''}`.trim() : it.city || q;
+		const detail = [kind === 'adres' ? `${it.code || ''} ${it.city || ''}`.trim() : '', it.commune ? `gm. ${it.commune}` : '', it.county ? `pow. ${it.county}` : '', it.voivodeship]
+			.filter(Boolean)
+			.join(', ');
+		return [{ kind, label, detail, lon, lat }];
+	});
+}
+
+export async function search(q: string): Promise<SearchResult[]> {
+	const parcelFirst = looksLikeParcel(q);
+	const [a, b] = await Promise.allSettled([
+		parcelFirst ? searchParcels(q) : searchAddresses(q),
+		parcelFirst ? searchAddresses(q) : searchParcels(q)
+	]);
+	const ok = (r: PromiseSettledResult<SearchResult[]>) => (r.status === 'fulfilled' ? r.value : []);
+	return [...ok(a), ...ok(b)].slice(0, 12);
+}
