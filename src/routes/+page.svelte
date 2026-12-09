@@ -1,6 +1,7 @@
 <script lang="ts">
 	import MapView from '$lib/components/MapView.svelte';
 	import Search from '$lib/components/Search.svelte';
+	import AdminFilter from '$lib/components/AdminFilter.svelte';
 	import ExportPanel from '$lib/components/ExportPanel.svelte';
 	import LayerSwitcher from '$lib/components/LayerSwitcher.svelte';
 	import { base } from '$app/paths';
@@ -63,7 +64,7 @@
 
 <Seo
 	title="SIP do CAD – działki, budynki i mapa z GUGiK do DXF (PL-2000)"
-	description="Bezpłatne narzędzie dla architektów: działki z numerami, budynki, adresy, ulice, pokrycie terenu, ochrona przyrody i warstwice z usług GUGiK do pliku DXF w PL-2000 lub PL-1992. Arkusz A4/A3 w skali."
+	description="Bezpłatne narzędzie dla architektów: działki z numerami, budynki, adresy, ulice, pokrycie terenu, ochrona przyrody i warstwice z usług GUGiK do pliku DXF w PL-2000 lub PL-1992. Arkusz A0–A4 i B0–B4 w skali."
 	path="/"
 />
 
@@ -78,6 +79,7 @@
 			</div>
 		</header>
 		<Search onselect={onSelect} />
+		<AdminFilter onparcel={onSelect} onfly={(b) => (flyTo = { bounds: b })} />
 		<div class="scroll">
 			<ExportPanel
 				{view}

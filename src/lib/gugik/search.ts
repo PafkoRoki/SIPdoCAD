@@ -101,6 +101,12 @@ export async function searchParcels(q: string): Promise<SearchResult[]> {
 	return parseUldk(await getText(url));
 }
 
+/** Działka po pełnym identyfikatorze TERYT, np. 146507_8.0101.12/2 */
+export async function parcelById(id: string): Promise<SearchResult | null> {
+	const url = `${SERVICES.uldk}?request=GetParcelById&id=${encodeURIComponent(id.trim())}&result=${ULDK_RESULT}&srid=4326`;
+	return parseUldk(await getText(url, 30_000))[0] ?? null;
+}
+
 /** Działka w klikniętym punkcie (WGS84) albo null, gdy punkt nie leży na działce */
 export async function parcelAt(lon: number, lat: number): Promise<SearchResult | null> {
 	const url = `${SERVICES.uldk}?request=GetParcelByXY&xy=${lon.toFixed(7)},${lat.toFixed(7)},4326&result=${ULDK_RESULT}&srid=4326`;

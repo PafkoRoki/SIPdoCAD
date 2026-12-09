@@ -2,7 +2,7 @@
 
 import { boundsSizeMeters, isInPoland } from './crs';
 import { EXPORT_LAYERS, SCALES, type ExportLayer, type ExportOptions, type Scale } from './types';
-import type { SheetOptions } from './sheet';
+import { SHEET_FORMATS, type SheetOptions } from './sheet';
 
 /** Maksymalny bok obszaru eksportu w metrach (EGiB w miastach jest bardzo gęsty) */
 export const MAX_SIDE_M = 3000;
@@ -74,6 +74,7 @@ export function fromQuery(q: URLSearchParams): ExportOptions | string {
 
 /** „A3-poziom” → { format: 'A3', orientation: 'poziom' } */
 export function parseSheet(v: string | null): SheetOptions | null {
-	const m = /^(A4|A3)-(pion|poziom)$/.exec(v || '');
-	return m ? { format: m[1] as SheetOptions['format'], orientation: m[2] as SheetOptions['orientation'] } : null;
+	const m = /^([AB][0-4])-(pion|poziom)$/.exec(v || '');
+	if (!m || !(SHEET_FORMATS as readonly string[]).includes(m[1])) return null;
+	return { format: m[1] as SheetOptions['format'], orientation: m[2] as SheetOptions['orientation'] };
 }

@@ -4,7 +4,9 @@
 import type { Rect } from './clip';
 import type { Bounds, XY } from './types';
 
-export type SheetFormat = 'A4' | 'A3';
+/** Formaty ISO 216: szereg A i B */
+export const SHEET_FORMATS = ['A4', 'A3', 'A2', 'A1', 'A0', 'B4', 'B3', 'B2', 'B1', 'B0'] as const;
+export type SheetFormat = (typeof SHEET_FORMATS)[number];
 export type SheetOrientation = 'pion' | 'poziom';
 
 export interface SheetOptions {
@@ -15,7 +17,15 @@ export interface SheetOptions {
 /** Wymiary arkuszy [szerokość, wysokość] w mm (orientacja pionowa) */
 export const SHEET_MM: Record<SheetFormat, [number, number]> = {
 	A4: [210, 297],
-	A3: [297, 420]
+	A3: [297, 420],
+	A2: [420, 594],
+	A1: [594, 841],
+	A0: [841, 1189],
+	B4: [250, 353],
+	B3: [353, 500],
+	B2: [500, 707],
+	B1: [707, 1000],
+	B0: [1000, 1414]
 };
 /** Margines wokół ramki i wysokość pasa opisu pod rysunkiem (mm) */
 export const MARGIN_MM = 10;

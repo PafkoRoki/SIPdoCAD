@@ -4,7 +4,7 @@
 	import { DEFAULT_OPTIONS, MAX_SIDE_M, fromQuery, toQuery } from '$lib/gugik/request';
 	import type { ExportResult } from '$lib/gugik/export.worker';
 	import { OVERLAYS } from './layers';
-	import { drawingSizeM, sheetBounds, type SheetFormat, type SheetOrientation } from '$lib/gugik/sheet';
+	import { SHEET_FORMATS, SHEET_MM, drawingSizeM, sheetBounds, type SheetFormat, type SheetOrientation } from '$lib/gugik/sheet';
 	import type { Bounds, ExportLayer, ExportOptions } from '$lib/gugik/types';
 
 	interface Props {
@@ -218,8 +218,13 @@
 			<label class="row">
 				<span>Format</span>
 				<select bind:value={sheetFormat}>
-					<option value="A4">A4</option>
-					<option value="A3">A3</option>
+					{#each [['Szereg A', 'A'], ['Szereg B', 'B']] as [group, prefix] (prefix)}
+						<optgroup label={group}>
+							{#each SHEET_FORMATS.filter((f) => f.startsWith(prefix)) as f (f)}
+								<option value={f}>{f} · {SHEET_MM[f][0]} × {SHEET_MM[f][1]} mm</option>
+							{/each}
+						</optgroup>
+					{/each}
 				</select>
 			</label>
 			<div class="row">
@@ -240,6 +245,7 @@
 			</label>
 			<p class="muted">
 				Pole rysunku {fmt(sheetSize[0])} × {fmt(sheetSize[1])} w terenie.
+				{#if tooBig}<strong class="bad">Za duży obszar – wybierz mniejszy format albo skalę.</strong>{/if}
 				{#if parcelBounds}
 					Środek arkusza w środku geometrycznym działki – kliknij inną działkę, aby go przenieść.
 				{:else}
@@ -439,7 +445,8 @@
 		font-size: 13px;
 		color: var(--ink-2);
 	}
-	.size.bad {
+	.size.bad,
+	strong.bad {
 		color: var(--danger);
 	}
 	.range {

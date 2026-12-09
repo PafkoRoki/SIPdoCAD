@@ -22,7 +22,7 @@
 			'Punkty adresowe, osie ulic, granice obrębów',
 			'Pokrycie terenu BDOT10k i formy ochrony przyrody GDOŚ',
 			'Warstwice i model terenu 3D z NMT',
-			'Arkusz A4/A3 w skali ze strzałką północy'
+			'Arkusz A0–A4 i B0–B4 w skali ze strzałką północy'
 		]
 	});
 </script>

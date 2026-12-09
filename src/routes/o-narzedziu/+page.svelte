@@ -23,7 +23,7 @@
 		],
 		[
 			'Jak dostać rysunek na arkuszu w skali?',
-			'Wybierz obszar „Arkusz”, format A4 lub A3, orientację i skalę. Plik DXF zawiera ramkę arkusza, pas opisu ze skalą i strzałkę północy wskazującą północ geograficzną.'
+			'Wybierz obszar „Arkusz”, format (A0–A4 lub B0–B4), orientację i skalę. Plik DXF zawiera ramkę arkusza, pas opisu ze skalą i strzałkę północy wskazującą północ geograficzną.'
 		]
 	];
 
@@ -59,7 +59,7 @@
 	<ol>
 		<li>Wyszukaj adres, miejscowość albo działkę (obręb i numer lub identyfikator TERYT).</li>
 		<li>
-			Wybierz obszar: widok mapy, działkę z otoczeniem albo <strong>arkusz A4/A3</strong> w skali od 1:250 do
+			Wybierz obszar: widok mapy, działkę z otoczeniem albo <strong>arkusz A0–A4 lub B0–B4</strong> w skali od 1:250 do
 			1:2000.
 		</li>
 		<li>Zaznacz warstwy – podgląd każdej z nich od razu pojawia się na mapie.</li>
