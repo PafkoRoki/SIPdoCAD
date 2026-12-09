@@ -564,6 +564,18 @@ export function toDxf(data: CollectedData, opts: ExportOptions): DxfResult {
 		info.forEach((t, i) => text(P([e0, n0 - textH * 2 * (i + 1)]), textH, t));
 	}
 
+	// --- Widok startowy po otwarciu pliku: arkusz albo obszar eksportu wyśrodkowany na ekranie ---
+	// Biblioteka sama liczy widok z obwiedni obiektów, ale HATCH zgłasza obwiednię w punkcie (0,0),
+	// przez co plik otwierał się z widokiem od 0,0 do współrzędnych w PL-2000. Widok ustawiamy jawnie.
+	const viewRect: Rect = data.sheet
+		? data.sheet.paper
+		: [e0, n0 - textH * 2 * (info.length + 1), e1, n1]; // obszar + metryka pod ramką
+	const view = startView(viewRect, base);
+	dxf.modelSpace.centerView = () => point3d(view.center[0], view.center[1]);
+	dxf.modelSpace.viewHeight = () => view.height;
+	dxf.setVariable('$EXTMIN', { 10: view.min[0], 20: view.min[1], 30: 0 });
+	dxf.setVariable('$EXTMAX', { 10: view.max[0], 20: view.max[1], 30: 0 });
+
 	return {
 		dxf: dxf.stringify(),
 		basePoint: base,
@@ -583,4 +595,21 @@ export function toDxf(data: CollectedData, opts: ExportOptions): DxfResult {
 
 export function formatLevel(v: number): string {
 	return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+
+/**
+ * Widok startowy dla prostokąta [minE, minN, maxE, maxN] (współrzędne terenowe) w jednostkach rysunku:
+ * środek, wysokość widoku (z zapasem 8 % i z uwzględnieniem ekranu ok. 16:9) i narożniki zasięgu.
+ */
+export function startView(r: Rect, base: XY = [0, 0]) {
+	const [x0, y0, x1, y1] = [r[0] - base[0], r[1] - base[1], r[2] - base[0], r[3] - base[1]];
+	const w = x1 - x0;
+	const h = y1 - y0;
+	const ASPECT = 16 / 9;
+	return {
+		center: [(x0 + x1) / 2, (y0 + y1) / 2] as XY,
+		height: Math.max(h, w / ASPECT) * 1.08,
+		min: [x0, y0] as XY,
+		max: [x1, y1] as XY
+	};
 }

@@ -122,6 +122,20 @@ describe('DXF z arkuszem', () => {
 		expect(dxf).not.toContain('KRESKOWA');
 	});
 
+	it('plik otwiera się z widokiem wyśrodkowanym na arkuszu (mimo wypełnień HATCH)', () => {
+		const { dxf } = toDxf(data, { ...opts, hatchBuildings: true });
+		expect(dxf).toContain('HATCH');
+		const vport = /\n2\n\*Active\n[\s\S]*?\n12\n([-\d.e]+)\n22\n([-\d.e]+)\n[\s\S]*?\n40\n([-\d.e]+)\n/.exec(dxf)!;
+		const [cx, cy, h] = vport.slice(1).map(Number);
+		const p = sheet.paper;
+		expect(cx).toBeCloseTo((p[0] + p[2]) / 2, 6);
+		expect(cy).toBeCloseTo((p[1] + p[3]) / 2, 6);
+		// widok obejmuje arkusz, ale nie sięga punktu 0,0 w skali całego układu
+		expect(h).toBeGreaterThanOrEqual(p[3] - p[1]);
+		expect(h).toBeLessThan(200);
+		expect(dxf).toMatch(/\n9\n\$EXTMIN\n10\n/);
+	});
+
 	it('bez strzałki i bez arkusza', () => {
 		const { dxf } = toDxf({ ...data, sheet: null }, { ...opts, sheet: null, northArrow: false });
 		expect(dxf).not.toContain('POLNOC');
