@@ -6,42 +6,34 @@
 	* { margin: 0; padding: 0; box-sizing: border-box; }
 	html, body { width: 1200px; height: 630px; overflow: hidden; }
 	body {
-		background: #0e1116;
+		background: #f6f6f3;
 		font-family: 'Segoe UI', system-ui, sans-serif;
-		color: #eceef1;
+		color: #14161a;
 		position: relative;
 	}
 	svg.draw { position: absolute; inset: 0; }
 	.fade {
 		position: absolute; inset: 0;
-		background: linear-gradient(90deg, #0e1116 0%, #0e1116 40%, rgba(14,17,22,0.85) 52%, rgba(14,17,22,0) 72%);
+		background: linear-gradient(90deg, #f6f6f3 0%, #f6f6f3 40%, rgba(246,246,243,0.88) 52%, rgba(246,246,243,0) 72%);
 	}
 	.text { position: absolute; left: 72px; top: 0; bottom: 0; width: 560px; display: flex; flex-direction: column; justify-content: center; }
 	.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 34px; }
-	.brand img { width: 52px; height: 52px; background: #fff; border-radius: 12px; padding: 5px; }
-	.brand span { font-size: 22px; font-weight: 600; color: #b4bac3; letter-spacing: 0.2px; }
+	.brand img { width: 52px; height: 52px; background: #fff; border-radius: 12px; padding: 5px; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 4px 12px rgb(0 0 0 / .08); }
+	.brand span { font-size: 22px; font-weight: 600; color: #4a5059; letter-spacing: 0.2px; }
 	h1 { font-size: 78px; line-height: 1.02; font-weight: 700; letter-spacing: -2px; }
-	h1 em { font-style: normal; color: #f5b700; }
-	p.lead { margin-top: 22px; font-size: 27px; line-height: 1.35; color: #b4bac3; font-weight: 400; }
+	h1 em { font-style: normal; color: #14161a; background: linear-gradient(transparent 62%, #f5b700 62%, #f5b700 92%, transparent 92%); padding: 0 4px; }
+	p.lead { margin-top: 22px; font-size: 27px; line-height: 1.35; color: #4a5059; font-weight: 400; }
 	.chips { display: flex; gap: 10px; margin-top: 36px; flex-wrap: wrap; }
 	.chips span {
 		font-family: 'Cascadia Mono', Consolas, monospace; font-size: 17px; font-weight: 600;
-		padding: 7px 13px; border-radius: 8px; border: 1px solid #2f3540; color: #d6dae0; background: #161a21;
+		padding: 7px 13px; border-radius: 8px; border: 1px solid #e3e3de; color: #14161a; background: #fff;
 	}
-	.foot { position: absolute; left: 72px; bottom: 38px; font-size: 18px; color: #858c96; }
-	.foot b { color: #b4bac3; font-weight: 600; }
+	.foot { position: absolute; left: 72px; bottom: 38px; font-size: 18px; color: #7c838d; }
+	.foot b { color: #4a5059; font-weight: 600; }
 </style>
 </head>
 <body>
 <svg class="draw" id="draw" width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg"></svg>
-<div class="fade"></div>
-<div class="text">
-	<div class="brand"><img src="../static/logo.png" alt="" /><span>pafkoroki.github.io/SIPdoCAD</span></div>
-	<h1>Dane GUGiK<br />prosto do <em>DXF</em></h1>
-	<p class="lead">Działki, budynki, adresy i warstwice<br />na arkuszu A–B, gotowe do CAD.</p>
-	<div class="chips"><span>PL-2000</span><span>PL-1992</span><span>DXF 2D / 3D</span><span>NMT</span></div>
-</div>
-<div class="foot"><b>SIP do CAD</b> · bezpłatnie · dane Głównego Urzędu Geodezji i Kartografii</div>
 
 <script>
 const NS = 'http://www.w3.org/2000/svg';
@@ -52,21 +44,22 @@ let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 21474836
 // hatch pattern for buildings
 const defs = el('defs', {});
 const pat = el('pattern', { id: 'h', width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-el('line', { x1: 0, y1: 0, x2: 0, y2: 7, stroke: '#ff7a6b', 'stroke-width': 1.2, 'stroke-opacity': 0.55 }, pat);
+el('line', { x1: 0, y1: 0, x2: 0, y2: 7, stroke: '#d33a2c', 'stroke-width': 1.1, 'stroke-opacity': 0.45 }, pat);
 
 // fine grid
-const g0 = el('g', { stroke: '#1b2029', 'stroke-width': 1 });
+const g0 = el('g', { stroke: '#e9e9e4', 'stroke-width': 1 });
 for (let x = 0; x <= 1200; x += 40) el('line', { x1: x, y1: 0, x2: x, y2: 630 }, g0);
 for (let y = 0; y <= 630; y += 40) el('line', { x1: 0, y1: y, x2: 1200, y2: y }, g0);
 
 // drawing group, rotated a bit
-const cp = el('clipPath', { id: 'fr' }, defs); el('rect', { x: 650, y: 80, width: 480, height: 470 }, cp);
-const DIM = el('g', { opacity: 0.32 });
+const cp = el('clipPath', { id: 'fr' }, defs); el('rect', { x: 310, y: 65, width: 580, height: 500 }, cp);
+el('rect', { x: 300, y: 55, width: 600, height: 520, fill: '#ffffff' });
+const DIM = el('g', { opacity: 0.22 });
 const BR = el('g', { 'clip-path': 'url(#fr)' });
-const D = el('g', { transform: 'translate(890 300) rotate(-14)' }, BR);
+const D = el('g', { transform: 'translate(600 315) rotate(-14)' }, BR);
 
 // contours
-const gc = el('g', { fill: 'none', stroke: '#4ccf88', 'stroke-opacity': 0.28, 'stroke-width': 1.3 }, D);
+const gc = el('g', { fill: 'none', stroke: '#1d7a46', 'stroke-opacity': 0.3, 'stroke-width': 1.3 }, D);
 for (let i = -9; i < 10; i++) {
 	let d = '';
 	for (let x = -700; x <= 700; x += 20) {
@@ -77,8 +70,8 @@ for (let i = -9; i < 10; i++) {
 }
 
 // parcels: blocks separated by streets, each split into irregular lots
-const gp = el('g', { fill: 'none', stroke: '#6ea0ff', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, D);
-const gb = el('g', { fill: 'url(#h)', stroke: '#ff7a6b', 'stroke-width': 1.8 }, D);
+const gp = el('g', { fill: 'none', stroke: '#2f6fe4', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, D);
+const gb = el('g', { fill: 'url(#h)', stroke: '#d33a2c', 'stroke-width': 1.6 }, D);
 const blockW = 230, blockH = 150, street = 26;
 let selected = null;
 for (let bx = -3; bx <= 2; bx++) for (let by = -3; by <= 2; by++) {
@@ -111,7 +104,7 @@ for (let bx = -3; bx <= 2; bx++) for (let by = -3; by <= 2; by++) {
 	const c = selected.pts.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]);
 	const r = -14 * Math.PI / 180;
 	const rx = c[0] * Math.cos(r) - c[1] * Math.sin(r), ry = c[0] * Math.sin(r) + c[1] * Math.cos(r);
-	D.setAttribute('transform', `translate(${890 - rx} ${315 - ry}) rotate(-14)`);
+	D.setAttribute('transform', `translate(${600 - rx} ${315 - ry}) rotate(-14)`);
 }
 DIM.appendChild(D.cloneNode(true));
 
@@ -119,34 +112,34 @@ DIM.appendChild(D.cloneNode(true));
 if (selected) {
 	selected = selected.pts;
 	const pts = selected.map(p => p.join(',')).join(' ');
-	el('polygon', { points: pts, fill: '#f5b700', 'fill-opacity': 0.1, stroke: '#f5b700', 'stroke-width': 3, 'stroke-dasharray': '10 6' }, D);
-	for (const [x, y] of selected) el('circle', { cx: x, cy: y, r: 5, fill: '#f5b700' }, D);
+	el('polygon', { points: pts, fill: '#f5b700', 'fill-opacity': 0.22, stroke: '#c99600', 'stroke-width': 3, 'stroke-dasharray': '10 6' }, D);
+	for (const [x, y] of selected) el('circle', { cx: x, cy: y, r: 5, fill: '#c99600' }, D);
 	// centroid cross
 	const cx = selected.reduce((s, p) => s + p[0], 0) / 4, cy = selected.reduce((s, p) => s + p[1], 0) / 4;
-	const gx = el('g', { stroke: '#ff5a4f', 'stroke-width': 2.4 }, D);
+	const gx = el('g', { stroke: '#d33a2c', 'stroke-width': 2.4 }, D);
 	el('line', { x1: cx - 14, y1: cy, x2: cx + 14, y2: cy }, gx);
 	el('line', { x1: cx, y1: cy - 14, x2: cx, y2: cy + 14 }, gx);
 }
 
 // sheet frame (unrotated) on the right
-const F = el('g', { fill: 'none', stroke: '#eceef1', 'stroke-opacity': 0.85 });
-el('rect', { x: 640, y: 70, width: 500, height: 490, 'stroke-width': 2 }, F);
-el('rect', { x: 650, y: 80, width: 480, height: 470, 'stroke-width': 0.8, 'stroke-opacity': 0.5 }, F);
+const F = el('g', { fill: 'none', stroke: '#14161a', 'stroke-opacity': 0.85 });
+el('rect', { x: 300, y: 55, width: 600, height: 520, 'stroke-width': 2 }, F);
+el('rect', { x: 310, y: 65, width: 580, height: 500, 'stroke-width': 0.8, 'stroke-opacity': 0.5 }, F);
 // ticks
-for (let x = 690; x < 1130; x += 50) { el('line', { x1: x, y1: 70, x2: x, y2: 80, 'stroke-width': 1 }, F); el('line', { x1: x, y1: 550, x2: x, y2: 560, 'stroke-width': 1 }, F); }
-for (let y = 120; y < 550; y += 50) { el('line', { x1: 640, y1: y, x2: 650, y2: y, 'stroke-width': 1 }, F); el('line', { x1: 1130, y1: y, x2: 1140, y2: y, 'stroke-width': 1 }, F); }
+for (let x = 350; x < 890; x += 50) { el('line', { x1: x, y1: 55, x2: x, y2: 65, 'stroke-width': 1 }, F); el('line', { x1: x, y1: 565, x2: x, y2: 575, 'stroke-width': 1 }, F); }
+for (let y = 105; y < 565; y += 50) { el('line', { x1: 300, y1: y, x2: 310, y2: y, 'stroke-width': 1 }, F); el('line', { x1: 890, y1: y, x2: 900, y2: y, 'stroke-width': 1 }, F); }
 // title block
-const tb = el('g', {});
-el('rect', { x: 930, y: 490, width: 200, height: 60, fill: '#0e1116', 'fill-opacity': 0.92, stroke: '#eceef1', 'stroke-opacity': 0.85, 'stroke-width': 1.2 }, tb);
-el('line', { x1: 930, y1: 516, x2: 1130, y2: 516, stroke: '#eceef1', 'stroke-opacity': 0.5 }, tb);
-const t = (x, y, s, txt, fill = '#eceef1', w = 600) => { const e = el('text', { x, y, 'font-size': s, fill, 'font-family': 'Cascadia Mono, Consolas, monospace', 'font-weight': w }, tb); e.textContent = txt; };
+const tb = el('g', { transform: 'translate(-240 15)' });
+el('rect', { x: 930, y: 490, width: 200, height: 60, fill: '#ffffff', 'fill-opacity': 0.95, stroke: '#14161a', 'stroke-opacity': 0.85, 'stroke-width': 1.2 }, tb);
+el('line', { x1: 930, y1: 516, x2: 1130, y2: 516, stroke: '#14161a', 'stroke-opacity': 0.5 }, tb);
+const t = (x, y, s, txt, fill = '#14161a', w = 600) => { const e = el('text', { x, y, 'font-size': s, fill, 'font-family': 'Cascadia Mono, Consolas, monospace', 'font-weight': w }, tb); e.textContent = txt; };
 t(940, 509, 13, 'ARKUSZ A3 · 1:500');
-t(940, 532, 11, 'PL-2000 / strefa 7', '#b4bac3', 400);
-t(940, 545, 11, 'EPSG:2178', '#858c96', 400);
+t(940, 532, 11, 'PL-2000 / strefa 7', '#4a5059', 400);
+t(940, 545, 11, 'EPSG:2178', '#7c838d', 400);
 // north arrow
-const na = el('g', { transform: 'translate(1095 125)' });
-el('polygon', { points: '0,-26 9,10 0,4 -9,10', fill: '#eceef1' }, na);
-const nt = el('text', { x: -5, y: 30, 'font-size': 14, fill: '#eceef1', 'font-family': 'Segoe UI', 'font-weight': 700 }, na); nt.textContent = 'N';
+const na = el('g', { transform: 'translate(855 110)' });
+el('polygon', { points: '0,-26 9,10 0,4 -9,10', fill: '#14161a' }, na);
+const nt = el('text', { x: -5, y: 30, 'font-size': 14, fill: '#14161a', 'font-family': 'Segoe UI', 'font-weight': 700 }, na); nt.textContent = 'N';
 </script>
 </body>
 </html>
